@@ -1,63 +1,141 @@
 @import "tailwindcss";
 
-@theme inline {
-  --color-background: #070B18;
-  --color-surface: #0D1630;
-  --color-primary: #182A52;
-  --color-accent: #6DD8FF;
-  --color-foreground: #F4F7FF;
-  --color-muted: #9AA7C2;
-  --color-silver: #D8E1F0;
-  --font-sans: var(--font-inter);
-  --font-serif: var(--font-playfair);
+@theme {
+  --color-void: #060b16;
+  --color-navy: #101a2b;
+  --color-blue: #3157e8;
+  --color-ice: #5bd6ff;
+  --color-ivory: #f3f0e8;
+  --color-mute: #9aa3b2;
+  --color-vermilion: #e75a3c;
 }
 
-:root {
-  color-scheme: dark;
-}
-
+html,
 body {
-  background-color: var(--color-background);
-  color: var(--color-foreground);
-  font-family: var(--font-sans), sans-serif;
-  overflow-x: hidden;
-  scroll-behavior: smooth;
+  background: var(--color-void);
+  color: var(--color-ivory);
+  font-family: var(--font-manrope), sans-serif;
+  overflow-x: clip;
 }
 
-::selection {
-  background-color: var(--color-accent);
-  color: var(--color-background);
+.display {
+  font-family: var(--font-archivo), sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  line-height: 0.92;
+  font-style: italic;
+  transform: skewX(-6deg);
+  transform-origin: left bottom;
 }
 
-/* Glassmorphism utilities */
-@utility glass {
-  background: rgba(13, 22, 48, 0.4);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(216, 225, 240, 0.1);
+.menu-label {
+  font-family: var(--font-archivo), sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  font-style: italic;
 }
 
-@utility glass-strong {
-  background: rgba(13, 22, 48, 0.7);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(216, 225, 240, 0.15);
+.band-shape {
+  clip-path: polygon(0 0, 100% 0, 94% 100%, 0 100%);
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
+.portrait-poly {
+  clip-path: polygon(14% 0, 100% 0, 100% 88%, 86% 100%, 0 100%, 0 12%);
 }
 
-::-webkit-scrollbar-track {
-  background: var(--color-background);
+.portrait-back {
+  clip-path: polygon(16% 0, 100% 0, 84% 100%, 0 100%);
 }
 
-::-webkit-scrollbar-thumb {
-  background: var(--color-primary);
-  border-radius: 4px;
+.choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.75rem 1rem 1.5rem;
+  border-left: 4px solid var(--color-blue);
+  font-family: var(--font-archivo), sans-serif;
+  font-weight: 900;
+  font-size: 1.4rem;
+  font-style: italic;
+  text-transform: uppercase;
+  isolation: isolate;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--color-accent);
+.choice::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-ivory);
+  clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%);
+  opacity: 0;
+  transition: opacity 140ms ease-out;
+}
+
+.choice::before {
+  content: "\25B6";
+  font-style: normal;
+  font-size: 0.85rem;
+  color: var(--color-blue);
+  opacity: 0;
+  transition: opacity 140ms ease-out;
+}
+
+.choice:hover,
+.choice:focus-visible {
+  color: var(--color-void);
+}
+
+.choice:hover::after,
+.choice:focus-visible::after,
+.choice:hover::before,
+.choice:focus-visible::before {
+  opacity: 1;
+}
+
+.wipe {
+  animation: wipe 350ms ease-out;
+}
+
+.hero-reveal {
+  animation: hero-reveal 450ms ease-out;
+}
+
+@keyframes wipe {
+  from {
+    clip-path: polygon(0 0, 0 0, -20% 100%, 0 100%);
+  }
+  to {
+    clip-path: polygon(0 0, 120% 0, 100% 100%, 0 100%);
+  }
+}
+
+@keyframes hero-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ice);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wipe,
+  .hero-reveal {
+    animation: none;
+  }
+  .choice::before,
+  .choice::after {
+    transition: none;
+  }
 }
