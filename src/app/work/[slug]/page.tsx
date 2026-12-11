@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import PageShell, { StaggerPanel } from "@/components/PageShell";
+import { TransitionLink } from "@/components/TransitionProvider";
 import { projects } from "@/data/projects";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -35,68 +36,88 @@ export default async function ProjectPage({ params }: Props) {
   ];
 
   return (
-    <article className="px-5 py-16 md:px-10">
-      <h1 className="display text-[clamp(2.8rem,12vw,9.5rem)]">{p.title}</h1>
-      <div className="mt-12 grid gap-12 md:grid-cols-[18rem_1fr]">
-        <dl className="h-fit space-y-4 border-l-4 border-ice bg-navy p-5 text-sm md:sticky md:top-24">
-          <div>
-            <dt className="text-mute">Category</dt>
-            <dd className="mt-1">{p.category}</dd>
-          </div>
-          <div>
-            <dt className="text-mute">Year</dt>
-            <dd className="mt-1">{p.year}</dd>
-          </div>
-          <div>
-            <dt className="text-mute">Role</dt>
-            <dd className="mt-1">{p.role}</dd>
-          </div>
-          {p.tools.length > 0 && (
-            <div>
-              <dt className="text-mute">Tools</dt>
-              <dd className="mt-1">{p.tools.join(", ")}</dd>
-            </div>
-          )}
-        </dl>
+    <PageShell
+      title={p.title}
+      sectionCode="02 // CASE STUDY"
+      backHref="/work"
+      backLabel="Work"
+      currentPath={`/work/${p.slug}`}
+    >
+      <article>
+        <div className="grid gap-12 md:grid-cols-[18rem_1fr]">
+          <StaggerPanel index={0}>
+            <dl className="h-fit space-y-4 border-l-4 border-ice bg-navy p-5 text-sm md:sticky md:top-24">
+              <div>
+                <dt className="text-mute">Category</dt>
+                <dd className="mt-1 text-ivory">{p.category}</dd>
+              </div>
+              <div>
+                <dt className="text-mute">Year</dt>
+                <dd className="mt-1 text-ivory">{p.year}</dd>
+              </div>
+              <div>
+                <dt className="text-mute">Role</dt>
+                <dd className="mt-1 text-ivory">{p.role}</dd>
+              </div>
+              {p.tools.length > 0 && (
+                <div>
+                  <dt className="text-mute">Tools</dt>
+                  <dd className="mt-1 text-ivory">{p.tools.join(", ")}</dd>
+                </div>
+              )}
+            </dl>
+          </StaggerPanel>
 
-        <div className="max-w-2xl space-y-12">
-          {sections.map(([title, text]) => (
-            <section key={title}>
-              <h2 className="display mb-3 text-2xl text-ice sm:text-3xl">{title}</h2>
-              <p className="text-lg leading-relaxed">{text}</p>
-            </section>
-          ))}
+          <div className="max-w-2xl space-y-12">
+            {sections.map(([title, text], idx) => (
+              <StaggerPanel key={title} index={idx + 1}>
+                <section>
+                  <h2 className="display mb-3 text-2xl text-ice sm:text-3xl">{title}</h2>
+                  <p className="text-lg leading-relaxed text-ivory">{text}</p>
+                </section>
+              </StaggerPanel>
+            ))}
 
-          <section>
-            <h2 className="display mb-4 text-2xl text-ice sm:text-3xl">Project Gallery</h2>
-            {p.gallery.length > 0 ? (
-              <div className="grid gap-6 sm:grid-cols-2">
-                {p.gallery.map((src, idx) => (
-                  <div key={src} className="relative aspect-[16/10] overflow-hidden border-l-4 border-blue bg-navy">
-                    <Image
-                      src={src}
-                      alt={`${p.title} gallery visual ${idx + 1}`}
-                      fill
-                      sizes="(min-width: 768px) 22rem, 90vw"
-                      className="object-cover"
-                    />
+            <StaggerPanel index={sections.length + 1}>
+              <section>
+                <h2 className="display mb-4 text-2xl text-ice sm:text-3xl">Project Gallery</h2>
+                {p.gallery.length > 0 ? (
+                  <div className="grid gap-6 sm:grid-cols-2">
+                    {p.gallery.map((src, idx) => (
+                      <div
+                        key={src}
+                        className="relative aspect-[16/10] overflow-hidden border-l-4 border-blue bg-navy"
+                      >
+                        <Image
+                          src={src}
+                          alt={`${p.title} gallery visual ${idx + 1}`}
+                          fill
+                          sizes="(min-width: 768px) 22rem, 90vw"
+                          className="object-cover"
+                        />
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            ) : (
-              <div className="border-l-4 border-blue bg-navy p-6 text-mute">
-                No project images uploaded yet for {p.title}.
-              </div>
-            )}
-          </section>
+                ) : (
+                  <div className="border-l-4 border-blue bg-navy p-6 text-mute">
+                    No project images uploaded yet for {p.title}.
+                  </div>
+                )}
+              </section>
+            </StaggerPanel>
+          </div>
         </div>
-      </div>
 
-      {projects.length > 1 && (
-        <Link href={`/work/${next.slug}`} className="choice mt-20 max-w-xl">
-          Next project: {next.title}
-        </Link>
-      )}
-    </article>
+        {projects.length > 1 && (
+          <TransitionLink
+            href={`/work/${next.slug}`}
+            transitionLabel={next.title}
+            className="choice mt-20 max-w-xl"
+          >
+            Next project: {next.title}
+          </TransitionLink>
+        )}
+      </article>
+    </PageShell>
   );
 }
